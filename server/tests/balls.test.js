@@ -53,9 +53,21 @@ test("unknown match returns 404", async (t) => {
   assert.equal(res.status, 404);
 });
 
-test("ball model rejects an invalid delivery", () => {
-  const err = new Ball({ matchId: "demo", seq: 0, ball: 7 }).validateSync();
-  assert.ok(err.errors.seq && err.errors.ball && err.errors.batter);
+test("ball model rejects an invalid delivery", async () => {
+  await assert.rejects(
+    new Ball({
+      matchId: "demo",
+      seq: 0,
+      ball: 7,
+    }).validate(),
+    (err) => {
+      assert.ok(err.errors.seq);
+      assert.ok(err.errors.ball);
+      assert.ok(err.errors.batter);
+
+      return true;
+    }
+  );
 });
 
 test("a very large since returns an empty list", async (t) => {

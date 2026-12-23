@@ -8,6 +8,10 @@ import authRoutes from "./routes/auth.js";
 import matchRoutes from "./routes/matches.js";
 import ballRoutes from "./routes/balls.js";
 import simulateRoutes from "./routes/simulate.js";
+import predictionRoutes from "./routes/predictions.js";
+import leaderboardRoutes, { matchLeaderboard } from "./routes/leaderboard.js";
+import chatRoutes from "./routes/chat.js";
+import askRoutes from "./routes/ask.js";
 
 const app = express();
 
@@ -45,6 +49,13 @@ app.use("/api/matches/:id/balls", ballRoutes);
 
 // Match simulator: status, and admin start and stop.
 app.use("/api/matches/:id/simulate", simulateRoutes);
+
+// Fan features.
+app.use("/api/matches/:id/predictions", predictionRoutes);
+app.use("/api/matches/:id/chat", chatRoutes);
+app.use("/api/matches/:id/ask", askRoutes);
+app.use("/api/matches/:id/leaderboard", matchLeaderboard);
+app.use("/api/leaderboard", leaderboardRoutes);
 
 // Unknown routes.
 app.use((req, res) => {

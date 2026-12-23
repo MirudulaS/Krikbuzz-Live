@@ -10,7 +10,8 @@
     "test": "node --test",
     "create-admin": "node scripts/createAdmin.js",
     "smoke": "node scripts/smoke.js",
-    "seed": "node scripts/seedMatches.js"
+    "seed": "node scripts/seedMatches.js",
+    "loadtest": "node scripts/loadtest.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -20,7 +21,8 @@
     "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.13.6"
+    "mongoose": "^9.13.6",
+    "ws": "^8.23.4"
   },
   "engines": {
     "node": ">=20.19"

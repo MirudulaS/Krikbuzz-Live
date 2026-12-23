@@ -1,16 +1,10 @@
 import { Router } from "express";
-import Match from "../models/Match.js";
+import { findMatch } from "../middleware/match.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import * as simulator from "../services/simulator.js";
 
 // mergeParams gives access to :id from the parent path
 const router = Router({ mergeParams: true });
-
-async function findMatch(req, res, next) {
-  req.match = await Match.findById(req.params.id).lean();
-  if (!req.match) return res.status(404).json({ error: "Match not found" });
-  next();
-}
 
 // Status is public, so any client can show whether the match is live
 router.get("/", findMatch, async (req, res) => {

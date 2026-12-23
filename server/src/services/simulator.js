@@ -2,6 +2,7 @@ import { EventEmitter } from "node:events";
 import Match from "../models/Match.js";
 import Ball from "../models/Ball.js";
 import { replay, nextDelivery, targetOf } from "./engine.js";
+import { templateCommentary } from "./commentary.js";
 import { computeScorecard } from "../utils/scorecard.js";
 
 export const INTERVAL_MS = 2500;
@@ -14,10 +15,12 @@ const loops = new Map();
 
 export const isRunning = (matchId) => loops.has(matchId);
 
-// Older cycles are removed so an endless demo does not fill a free database
+// Older cycles are removed so an endless demo does not fill a free database. 0 keeps everything.
 function keepCycles() {
-  const n = Number(process.env.KEEP_CYCLES || 20);
-  return Number.isInteger(n) && n >= 2 ? n : 20;
+  const raw = process.env.KEEP_CYCLES;
+  const n = Number(raw);
+  if (raw === "0") return 0;
+  return raw && Number.isInteger(n) && n >= 2 ? n : 100;
 }
 
 // Latest saved ball and the state of its cycle
@@ -35,20 +38,27 @@ export async function playBall(matchId, rng) {
   const match = await Match.findById(matchId).lean();
   if (!match) throw new Error(`Match not found: ${matchId}`);
 
-  let { last, state } = await load(match);
+  let { last, balls, state } = await load(match);
   const newCycle = state.complete;
   if (newCycle) state = replay([], match.oversPerInnings, state.cycle + 1);
 
+  const delivery = nextDelivery(state, rng);
+  const seq = (last?.seq ?? 0) + 1;
   const ball = await Ball.create({
-    ...nextDelivery(state, rng),
+    ...delivery,
+    commentary: templateCommentary(delivery, seq),
     matchId,
-    seq: (last?.seq ?? 0) + 1,
+    seq,
   });
   const saved = ball.toObject();
   delete saved._id;
-  events.emit("ball", saved);
 
-  if (newCycle) {
+  // Score after this ball, sent along with it
+  const innings = [...(newCycle ? [] : balls), saved].filter((b) => b.innings === saved.innings);
+  const target = saved.innings === 2 ? targetOf(state) : null;
+  events.emit("ball", saved, { score: computeScorecard(innings), target });
+
+  if (newCycle && keepCycles()) {
     await Ball.deleteMany({ matchId, cycle: { $lte: state.cycle - keepCycles() } });
   }
   return saved;
