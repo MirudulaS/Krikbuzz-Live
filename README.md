@@ -54,7 +54,3 @@ To be added after deployment: a fan and an admin account made only for review.
 | Chat, rate limit, moderation | Not started |
 | AI commentary and Ask the match | Not started |
 | React frontend | Not started |
-
-## AI usage log
-
-- Claude helped draft the backend (auth, models, APIs, simulator, tests) and fix the match routes.
