@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { rateLimit } from "express-rate-limit";
 
 import User from "../models/User.js";
-import { signToken } from "../middleware/auth.js";
+import { requireAuth, signToken } from "../middleware/auth.js";
 
 const router = Router();
 
@@ -50,7 +50,16 @@ const publicUser = (user) => ({
   role: user.role,
 });
 
+// GET CURRENT AUTHENTICATED USER
+// GET /api/auth/me
+router.get("/me", requireAuth, (req, res) => {
+  return res.status(200).json({
+    user: publicUser(req.user),
+  });
+});
+
 // SIGNUP
+// POST /api/auth/signup
 router.post("/signup", signupLimit, async (req, res) => {
   const { email, password, name } = req.body || {};
 
@@ -110,6 +119,7 @@ router.post("/signup", signupLimit, async (req, res) => {
 });
 
 // LOGIN
+// POST /api/auth/login
 router.post("/login", loginLimit, async (req, res) => {
   const { email, password } = req.body || {};
 
