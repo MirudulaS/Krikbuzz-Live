@@ -213,9 +213,6 @@ export function ingestBall(state, rawBall) {
     ? rawBall.score
     : null;
 
-  const summaryTarget = Number.isInteger(rawBall.target)
-    ? rawBall.target
-    : null;
 
   let working = state;
 
@@ -288,9 +285,43 @@ export function ingestBall(state, rawBall) {
     next.authInnings = ball.innings;
   }
 
-  if (summaryTarget !== null) {
-    next.target = summaryTarget;
-  }
+  // Apply authoritative match metadata sent by the backend.
+if (typeof rawBall.batting === "string" && rawBall.batting.trim()) {
+  next.batting = rawBall.batting;
+}
+
+if (typeof rawBall.bowling === "string" && rawBall.bowling.trim()) {
+  next.bowling = rawBall.bowling;
+}
+
+// Explicit null means there is currently no batter in that position.
+if (typeof rawBall.striker === "string" && rawBall.striker.trim()) {
+  next.striker = rawBall.striker;
+} else if (rawBall.striker === null) {
+  next.striker = null;
+}
+
+if (
+  typeof rawBall.nonStriker === "string" &&
+  rawBall.nonStriker.trim()
+) {
+  next.nonStriker = rawBall.nonStriker;
+} else if (rawBall.nonStriker === null) {
+  next.nonStriker = null;
+}
+
+// Accept null as an intentional target reset.
+if (
+  Object.prototype.hasOwnProperty.call(rawBall, "target") &&
+  (rawBall.target === null ||
+    (Number.isSafeInteger(rawBall.target) && rawBall.target > 0))
+) {
+  next.target = rawBall.target;
+}
+
+if (typeof rawBall.complete === "boolean") {
+  next.complete = rawBall.complete;
+}
 
   next = withMatchFields(next);
   next.scores = withScores(next);

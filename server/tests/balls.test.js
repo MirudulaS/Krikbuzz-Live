@@ -5,8 +5,9 @@ import Match from "../src/models/Match.js";
 import Ball from "../src/models/Ball.js";
 
 let server, base;
-before(() => {
+before(async () => {
   server = app.listen(0);
+  await new Promise((resolve) => server.once("listening", resolve));
   base = `http://localhost:${server.address().port}`;
 });
 after(() => server.close());

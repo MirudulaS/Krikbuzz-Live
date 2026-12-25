@@ -155,22 +155,50 @@ describe("M3 live state", () => {
     expect(state.bowling).toBe("Mumbai Mavericks");
   });
 
-  it("applies a new delivery and uses the backend score summary", () => {
-    const balls = [ballData(1, { runs: 1 }), ballData(2, { runs: 1 })];
-    const state = loaded(balls);
-    const ball3 = ballData(3, { runs: 6, ball: 3 });
-    const backendScore = computeScorecard([...balls, ball3]);
-    const result = ingestBall(state, wsBall(3, { score: backendScore, target: null }));
+  it("updates match information from every live ball event", () => {
+    const state = loaded([ballData(1), ballData(2)]);
 
-    expect(result.outcome).toBe("next");
-    expect(result.state.balls.map((b) => b.seq)).toEqual([1, 2, 3]);
-    expect(result.state.lastSeq).toBe(3);
-    expect(result.state.scores[1]).toEqual(backendScore);
-    expect(result.state.scores[1].runs).toBe(8);
-    expect(result.needsReconcile).toBe(false);
-    // Original state is not changed.
-    expect(state.balls).toHaveLength(2);
+    const first = ingestBall(
+      state,
+      wsBall(3, {
+        ball: 3,
+        batting: "Chennai Challengers",
+        bowling: "Mumbai Mavericks",
+        striker: "Arjun Rao",
+        nonStriker: "Vikram Iyer",
+        target: null,
+        complete: false,
+      }),
+    );
+
+    expect(first.state.striker).toBe("Arjun Rao");
+    expect(first.state.nonStriker).toBe("Vikram Iyer");
+    expect(first.state.batting).toBe("Chennai Challengers");
+    expect(first.state.bowling).toBe("Mumbai Mavericks");
+    expect(first.state.target).toBeNull();
+    expect(first.state.complete).toBe(false);
+
+    const second = ingestBall(
+      first.state,
+      wsBall(4, {
+        ball: 4,
+        batting: "Chennai Challengers",
+        bowling: "Mumbai Mavericks",
+        striker: "Vikram Iyer",
+        nonStriker: "Arjun Rao",
+        target: null,
+        complete: false,
+      }),
+    );
+
+    expect(second.state.striker).toBe("Vikram Iyer");
+    expect(second.state.nonStriker).toBe("Arjun Rao");
+    expect(second.state.lastSeq).toBe(4);
+    expect(second.state.batting).toBe("Chennai Challengers");
+    expect(second.state.bowling).toBe("Mumbai Mavericks");
   });
+
+
 
   it("ignores duplicates, stale cycles, other matches and invalid payloads", () => {
     const state = loaded([ballData(1), ballData(2)]);

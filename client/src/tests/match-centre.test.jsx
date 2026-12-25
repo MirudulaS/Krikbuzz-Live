@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { fireEvent, screen, render, waitFor } from "@testing-library/react";
 import { computeScorecard, computeInningsScores } from "../modules/match-centre/utils/scorecard.js";
 import {
@@ -7,11 +7,28 @@ import {
   requiredRunRate,
   runsNeeded,
 } from "../modules/match-centre/utils/cricketDisplay.js";
+import { useMatches } from "../modules/match-centre/hooks/useMatches.js";
 import { buildMatchCard } from "../modules/match-centre/utils/matchCard.js";
 import { teamAbbrev, inningsLabel } from "../modules/match-centre/utils/format.js";
 import { buildLoadedState, createLiveState, liveStore } from "../modules/live-engine/state/liveMatchStore.js";
 import Scoreboard from "../modules/match-centre/components/Scoreboard.jsx";
 import { renderApp, seedSession, mockFetch, ballData, liveFromBalls, DEMO_MATCH, FAN } from "./helpers.jsx";
+
+function MatchesHookProbe() {
+  const { matches, loading } = useMatches();
+
+  if (loading) return <p>Loading matches</p>;
+
+  return (
+    <div>
+      {matches.map((match) => (
+        <p key={match.id}>
+          {match.title}: {match.score?.runs ?? "No score"}
+        </p>
+      ))}
+    </div>
+  );
+}
 
 const ball = (overrides = {}) => ({
   innings: 1,

@@ -215,6 +215,142 @@
   }
 }
 
+/* Predictions on small screens */
+@media (max-width: 560px) {
+  .prediction-option {
+    padding: 12px 10px;
+  }
+
+  .prediction-option__label {
+    font-size: 1.12rem;
+  }
+
+  .prediction-card__actions .btn {
+    width: 100%;
+  }
+
+  .prediction-row {
+    align-items: flex-start;
+  }
+}
+
+/* Leaderboard table turns into cards on small screens */
+@media (max-width: 640px) {
+  .leaderboard-table-wrap {
+    border: none;
+    overflow-x: visible;
+  }
+
+  .leaderboard-table {
+    min-width: 0;
+  }
+
+  .leaderboard-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .leaderboard-table,
+  .leaderboard-table tbody,
+  .leaderboard-table tr,
+  .leaderboard-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .leaderboard-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .leaderboard-table tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-panel);
+  }
+
+  .leaderboard-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0;
+    border: none;
+    text-align: left;
+  }
+
+  .leaderboard-table th:nth-child(n + 3),
+  .leaderboard-table td:nth-child(n + 3) {
+    text-align: left;
+  }
+
+  .leaderboard-table td::before {
+    content: attr(data-label);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .leaderboard-table td[data-label="Fan"] {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    gap: 8px;
+    order: -1;
+  }
+
+  .leaderboard-table td[data-label="Fan"]::before {
+    content: none;
+  }
+
+  .leaderboard-row--me {
+    border-color: var(--color-soft-strong);
+    background: var(--color-soft);
+  }
+
+  .leaderboard-row--me td:first-child {
+    box-shadow: none;
+  }
+
+  .rank-card__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rank-card__empty {
+    align-items: flex-start;
+  }
+
+  .pagination .btn {
+    flex: 1;
+  }
+}
+
+/* Chat mobile */
+@media (max-width: 640px) {
+  .chat-messages {
+    max-height: 280px;
+  }
+  .chat-composer__footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .chat-composer__footer .btn {
+    width: 100%;
+  }
+}
+
 /* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *,

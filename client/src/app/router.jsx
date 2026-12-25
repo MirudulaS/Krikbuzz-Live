@@ -8,6 +8,7 @@ import { AdminPage, AdminSimulatorPage } from "../modules/auth/pages/AdminPages.
 import { PublicOnly, RequireAuth, RequireRole } from "../modules/auth/components/ProtectedRoute.jsx";
 import MatchesPage from "../modules/match-centre/pages/MatchesPage.jsx";
 import MatchDetailsPage from "../modules/match-centre/pages/MatchDetailsPage.jsx";
+import OverallLeaderboardPage from "../modules/leaderboard/pages/OverallLeaderboardPage.jsx";
 import NotFoundPage from "./NotFoundPage.jsx";
 import { ROLES, ROUTES } from "../shared/constants/routes.js";
 
@@ -35,6 +36,7 @@ export default function AppRoutes() {
         <Route path="/" element={<Navigate to={ROUTES.MATCHES} replace />} />
         <Route path={ROUTES.MATCHES} element={<MatchesPage />} />
         <Route path={`${ROUTES.MATCHES}/:matchId`} element={<MatchDetailsPage />} />
+        <Route path={ROUTES.LEADERBOARD} element={<OverallLeaderboardPage />} />
         <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
         <Route
           path={ROUTES.ADMIN}

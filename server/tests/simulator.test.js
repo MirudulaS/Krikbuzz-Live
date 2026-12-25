@@ -8,7 +8,12 @@ const flush = () => new Promise((resolve) => setImmediate(resolve));
 
 // An in-memory stand-in for the two collections
 function fakeDb(t, { rows = [], overs = 20, match = {} } = {}) {
-  const demo = { _id: "demo", oversPerInnings: overs, ...match };
+  const demo = {
+    _id: "demo",
+    teams: ["Chennai Challengers", "Mumbai Mavericks"],
+    oversPerInnings: overs,
+    ...match,
+  };
   const matches = (filter) => rows.filter((r) => filter.cycle === undefined || r.cycle === filter.cycle);
   t.mock.method(Match, "findById", () => ({ lean: async () => demo }));
   t.mock.method(Ball, "findOne", () => ({ sort: () => ({ lean: async () => rows.at(-1) ?? null }) }));
@@ -23,15 +28,41 @@ function fakeDb(t, { rows = [], overs = 20, match = {} } = {}) {
   return rows;
 }
 
+
 test("balls are saved with an increasing seq, then published", async (t) => {
   const rows = fakeDb(t);
   const published = [];
-  const listener = (ball) => published.push([ball.seq, rows.length]);
+  const metadata = [];
+
+  const listener = (ball, summary) => {
+    published.push([ball.seq, rows.length]);
+    metadata.push(summary);
+  };
+
   simulator.events.on("ball", listener);
   t.after(() => simulator.events.off("ball", listener));
-  for (let i = 0; i < 3; i++) await simulator.playBall("demo");
+
+  for (let i = 0; i < 3; i++) {
+    await simulator.playBall("demo");
+  }
+
   assert.deepEqual(published, [[1, 1], [2, 2], [3, 3]]);
+
+  for (const summary of metadata) {
+    assert.equal(summary.cycle, 1);
+    assert.equal(summary.innings, 1);
+    assert.equal(summary.complete, false);
+    assert.equal(summary.batting, "Chennai Challengers");
+    assert.equal(summary.bowling, "Mumbai Mavericks");
+    assert.equal(typeof summary.striker, "string");
+    assert.equal(typeof summary.nonStriker, "string");
+    assert.ok(summary.striker.length > 0);
+    assert.ok(summary.nonStriker.length > 0);
+    assert.equal(summary.target, null);
+    assert.ok(summary.score);
+  }
 });
+
 
 test("after a restart it continues from the last saved ball", async (t) => {
   const rows = fakeDb(t);

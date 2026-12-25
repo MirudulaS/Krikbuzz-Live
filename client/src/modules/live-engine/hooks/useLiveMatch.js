@@ -7,6 +7,7 @@ import {
   fetchSimulateStatus,
 } from "../../match-centre/services/matchService.js";
 import { liveSocket } from "../services/liveSocket.js";
+import { emitFeatureEvent } from "../services/featureEvents.js";
 import { buildLoadedState, liveStore } from "../state/liveMatchStore.js";
 
 const STATUS_POLL_MS = 15000;
@@ -261,6 +262,25 @@ export function useLiveMatch(matchId) {
               message.seq,
               message.commentary,
             );
+          }
+
+          break;
+        }
+
+        case "leaderboard": {
+          // Prediction points changed. Forward the event to feature screens.
+          if (message.matchId === matchId) {
+            emitFeatureEvent(message);
+          }
+
+          break;
+        }
+
+        case "chat":
+        case "chat_deleted": {
+          // Chat updates stay on the feature channel, away from live match state.
+          if (message.matchId === matchId) {
+            emitFeatureEvent(message);
           }
 
           break;

@@ -9,12 +9,14 @@ import { ROLES, ROUTES } from "../shared/constants/routes.js";
 const FAN_NAV = [
   { to: ROUTES.MATCHES, label: "Matches", icon: "matches", end: true },
   { to: `${ROUTES.MATCHES}?status=live`, label: "Live Centre", icon: "live", end: true, isLive: true },
+  { to: ROUTES.LEADERBOARD, label: "Leaderboard", icon: "leaderboard", end: true },
   { to: ROUTES.PROFILE, label: "Profile", icon: "profile" },
 ];
 
 const ADMIN_NAV = [
   { to: ROUTES.ADMIN, label: "Dashboard", icon: "dashboard", end: true },
   { to: ROUTES.MATCHES, label: "Matches", icon: "matches" },
+  { to: ROUTES.LEADERBOARD, label: "Leaderboard", icon: "leaderboard" },
   { to: ROUTES.ADMIN_SIMULATOR, label: "Simulator controls", icon: "simulator" },
   { to: ROUTES.PROFILE, label: "Profile", icon: "profile" },
 ];
@@ -107,11 +109,13 @@ export default function MainLayout() {
           ? [
               { to: ROUTES.ADMIN, label: "Dashboard", icon: "dashboard", end: true },
               { to: ROUTES.MATCHES, label: "Matches", icon: "matches" },
+              { to: ROUTES.LEADERBOARD, label: "Leaderboard", icon: "leaderboard" },
               { to: ROUTES.PROFILE, label: "Profile", icon: "profile" },
             ]
           : [
               { to: ROUTES.MATCHES, label: "Matches", icon: "matches", end: true },
               { to: `${ROUTES.MATCHES}?status=live`, label: "Live", icon: "live", isLive: true },
+              { to: ROUTES.LEADERBOARD, label: "Leaderboard", icon: "leaderboard" },
               { to: ROUTES.PROFILE, label: "Profile", icon: "profile" },
             ]
         ).map((item) => (

@@ -34,35 +34,67 @@ async function load(match) {
 }
 
 // Generates, validates and saves one delivery
+
 export async function playBall(matchId, rng) {
   const match = await Match.findById(matchId).lean();
   if (!match) throw new Error(`Match not found: ${matchId}`);
 
   let { last, balls, state } = await load(match);
   const newCycle = state.complete;
-  if (newCycle) state = replay([], match.oversPerInnings, state.cycle + 1);
+
+  if (newCycle) {
+    state = replay([], match.oversPerInnings, state.cycle + 1);
+  }
 
   const delivery = nextDelivery(state, rng);
   const seq = (last?.seq ?? 0) + 1;
+
   const ball = await Ball.create({
     ...delivery,
     commentary: templateCommentary(delivery, seq),
     matchId,
     seq,
   });
+
   const saved = ball.toObject();
   delete saved._id;
 
-  // Score after this ball, sent along with it
-  const innings = [...(newCycle ? [] : balls), saved].filter((b) => b.innings === saved.innings);
-  const target = saved.innings === 2 ? targetOf(state) : null;
-  events.emit("ball", saved, { score: computeScorecard(innings), target });
+  // Reconstruct the authoritative state after this delivery.
+  const cycleBalls = [...(newCycle ? [] : balls), saved];
+  const updatedState = replay(
+    cycleBalls,
+    match.oversPerInnings,
+    state.cycle,
+  );
+
+  const inningsBalls = cycleBalls.filter(
+    (item) => item.innings === updatedState.innings,
+  );
+
+  const summary = {
+    score: computeScorecard(inningsBalls),
+    target: targetOf(updatedState),
+    cycle: updatedState.cycle,
+    innings: updatedState.innings,
+    complete: updatedState.complete,
+    batting: match.teams[updatedState.innings - 1],
+    bowling: match.teams[2 - updatedState.innings],
+    striker: updatedState.striker,
+    nonStriker: updatedState.nonStriker,
+  };
+
+  events.emit("ball", saved, summary);
 
   if (newCycle && keepCycles()) {
-    await Ball.deleteMany({ matchId, cycle: { $lte: state.cycle - keepCycles() } });
+    await Ball.deleteMany({
+      matchId,
+      cycle: { $lte: state.cycle - keepCycles() },
+    });
   }
+
   return saved;
 }
+
 
 function schedule(matchId, loop, delay) {
   loop.timer = setTimeout(() => {

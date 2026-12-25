@@ -2,6 +2,7 @@ export const ROUTES = {
   LOGIN: "/login",
   SIGNUP: "/signup",
   MATCHES: "/matches",
+  LEADERBOARD: "/leaderboard",
   PROFILE: "/profile",
   ADMIN: "/admin",
   ADMIN_SIMULATOR: "/admin/simulator",

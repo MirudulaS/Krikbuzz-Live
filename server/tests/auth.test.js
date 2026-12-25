@@ -15,8 +15,9 @@ process.env.JWT_SECRET = "test-secret";
 
 let server, base;
 
-before(() => {
+before(async () => {
   server = app.listen(0);
+  await new Promise((resolve) => server.once("listening", resolve));
   base = `http://localhost:${server.address().port}`;
 });
 
