@@ -414,7 +414,6 @@ I take responsibility for the final implementation and project behaviour.
 
 ## 🔮 Future Improvements
 
-- Browser push notifications.
 - Integration with external live cricket data providers.
 - Additional prediction categories.
 - More detailed player statistics.
