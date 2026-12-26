@@ -2,92 +2,100 @@
 
 **Don't follow every ball. Follow the moments that matter to you.**
 
-Krikbuzz Live is a real-time cricket platform that brings live match updates, favourite player tracking, predictions and fan discussions together in one place.
+Krikbuzz Live is a real-time, personalised cricket engagement platform built for fans who want to stay connected to a match even when they cannot watch it continuously.
 
-I built this platform for cricket fans who cannot watch a match all the time. It helps them stay updated about the match and their favourite players through live scores and personal notifications.
+Instead of focusing only on the scoreboard, Krikbuzz Live helps fans follow their favourite players, receive important match-event notifications, make predictions, track rankings, and interact with other cricket fans.
 
----
-
-## 💡 The Problem I Address
-
-Cricket matches can last several hours. Fans who are busy with work, college or other activities may not be able to follow every ball.
-
-However, even when they cannot watch the match, they still want to know:
-
-- When their favourite player enters the game.
-- When their favourite batter hits a four or six.
-- When their favourite bowler takes a wicket.
-- When a player reaches an important milestone.
-- How their predictions compare with other fans.
-
-Opening a live score application again and again just to check these events can interrupt their daily activities. Also, fans may only be interested in updates about a few selected players rather than every event in the match.
-
-## 🚀 My Innovation – Personalised Cricket Experience
-
-I wanted to make following cricket easier for fans who cannot watch every ball.
-
-So, I added a feature that allows fans to select their favourite players and receive updates whenever something important happens to those players.
-
-Instead of checking the entire scoreboard again and again, fans can focus on the players and match moments they care about.
-
-### What Makes My Project Different?
-
-**1. Favourite Player Selection**
-
-Users can choose up to three favourite players for each match and follow their performance throughout the game.
-
-**2. Player Notifications**
-
-Users receive notifications when their selected players enter the game, hit a four or six, reach important milestones, take wickets or get dismissed.
-
-**3. Individual Player Performance**
-
-Users can view each player's batting and bowling details, such as runs, balls faced, strike rate, fours, sixes, wickets, economy and recent match events.
-
-**4. Match Predictions**
-
-Users can predict the score of upcoming overs, earn points based on the actual results and compete with other users through leaderboards.
-
-**5. Live Fan Chat**
-
-Users can discuss the match with other fans through a chat section while following live match updates.
-
-**6. Admin Dashboard**
-
-I also built a separate admin dashboard where administrators can monitor matches, manage player details and control match simulation.
-
-**7. Interactive Cricket Animations**
-
-I am adding cute animated cricket characters to make the application more enjoyable and interactive.
-
-The characters can react to important match events, such as boundaries and wickets, and provide small visual celebrations.
-
-Users can turn animations off whenever they prefer a simpler experience. The application should also respect the device's reduced-motion setting.
+The platform combines live match updates, personalised player tracking, predictions, leaderboards, fan discussions, and interactive cricket animations in one place.
 
 ---
 
-## 🎯 My Goal
+## 🚀 Live Application
 
-My goal is to make following cricket easier and more enjoyable by helping fans stay connected to their favourite players and important match moments, even when they are busy with other activities.
+- **Frontend:** https://client-eight-theta-50.vercel.app/
+- **Backend API:** https://krikbuzz-live-ulhe.onrender.com
+- **GitHub Repository:** https://github.com/MirudulaS/Krikbuzz-Live
 
 ---
+
+## 💡 Problem Statement
+
+Cricket fans cannot always watch every delivery of a live match. Traditional score platforms mainly display match progress, but fans may be more interested in particular players, important moments, and participating in the match experience.
+
+Krikbuzz Live addresses this by providing a personalised experience where users can follow selected players, receive notifications about important events, participate in predictions, and interact with other fans.
 
 ## ✨ Key Features
 
-| Feature | Description |
+### 1. Authentication and User Accounts
+- User registration and login.
+- Secure password hashing.
+- JWT-based authentication.
+- Role-based access for fans and administrators.
+
+### 2. Live Match Centre
+- Live cricket scoreboard.
+- Real-time match updates.
+- Ball-by-ball information.
+- Connection status and recovery handling.
+- Automatic live-update synchronisation.
+
+### 3. Favourite Player Tracking
+- Select favourite players for a match.
+- Follow up to three players per match.
+- Receive notifications for important player events.
+- View player performance information.
+
+### 4. Personalised Notifications
+- Notifications based on favourite-player events.
+- Notification history.
+- Animated notifications and celebrations.
+- Event-specific updates during live matches.
+
+### 5. Predictions and Leaderboards
+- Participate in match predictions.
+- Earn points based on prediction results.
+- View match and overall rankings.
+- Track leaderboard positions.
+
+### 6. Fan Chat
+- Participate in match discussions.
+- Send messages during live matches.
+- Real-time message updates.
+- Message moderation and administrator controls.
+
+### 7. Administrator Dashboard
+- Access administrator features.
+- Manage match-related player information.
+- Monitor and manage platform activity.
+- Control relevant administrative operations.
+
+### 8. Interactive Cricket Animations
+- Animated cricket characters.
+- Player performance celebrations.
+- Interactive performance cards and modals.
+- Animated notification experiences.
+
+---
+
+## 📊 Feature Status
+
+| Feature | Status |
 |---|---|
-| User Authentication | Secure signup, login and role-based access. |
-| Live Scoreboard | Follow match scores and ball-by-ball updates. |
-| Live Match Updates | Receive updates through WebSocket connections. |
-| Favourite Players | Select and track up to three players per match. |
-| Player Notifications | Get updates about important events involving selected players. |
-| Player Statistics | View individual batting and bowling performance. |
-| Predictions | Predict upcoming over scores and earn points. |
-| Leaderboard | Compare prediction scores with other participants. |
-| Live Chat | Discuss ongoing matches with other fans. |
-| Admin Dashboard | Monitor matches and manage match-related operations. |
-| Match Simulation | Run and control the demo match simulator. |
-| Interactive Animations | Enjoy optional animated cricket characters and event celebrations. |
+| User registration and login | Completed |
+| Role-based authentication | Completed |
+| Live match scoreboard | Completed |
+| Real-time WebSocket updates | Completed |
+| Favourite player tracking | Completed |
+| Player performance information | Completed |
+| Personalised notifications | Completed |
+| Match predictions | Completed |
+| Match and overall leaderboards | Completed |
+| Live fan chat | Completed |
+| Administrator dashboard | Completed |
+| Match player management | Completed |
+| Interactive cricket animations | Completed |
+
+*Status reflects the implemented project features. Availability of individual features should also be verified against the deployed application.*
 
 ---
 
@@ -97,14 +105,12 @@ My goal is to make following cricket easier and more enjoyable by helping fans s
 - React
 - Vite
 - JavaScript
-- HTML5
-- CSS3
+- CSS
 - React Router
 
 ### Backend
 - Node.js
 - Express.js
-- JavaScript (ES Modules)
 - REST API
 - WebSocket
 
@@ -118,8 +124,6 @@ My goal is to make following cricket easier and more enjoyable by helping fans s
 - Helmet
 - CORS
 - Role-based access control
-- API rate limiting
-- Input validation
 
 ### Testing
 - Node.js test runner
@@ -135,70 +139,50 @@ My goal is to make following cricket easier and more enjoyable by helping fans s
 
 ## 🏗️ System Architecture
 
-```text
-                  USER
-                   |
-                   v
-          React Frontend (Vite)
-                   |
-          +--------+--------+
-          |                 |
-          v                 v
-       REST API         WebSocket
-          |                 |
-          +--------+--------+
-                   |
-                   v
-             Express Server
-                   |
-       +-----------+-----------+
-       |           |           |
-       v           v           v
- Authentication  Match       Live Match
-                 Services    Services
-       |           |           |
-       +-----------+-----------+
-                   |
-                   v
-              MongoDB
-                   |
-                   v
-          Saved Match Data
-```
+Krikbuzz Live follows a client-server architecture.
 
-The frontend communicates with the backend through REST APIs for normal requests and WebSockets for live match updates.
+1. The React frontend communicates with the backend through REST APIs.
+2. The backend handles authentication, match operations, predictions, chat, and notifications.
+3. MongoDB stores application data.
+4. The live-update service distributes match events through WebSocket connections.
+5. The frontend processes incoming events and updates the match interface.
+6. Favourite-player events trigger personalised notifications.
 
-MongoDB stores user accounts, match information, ball records, predictions, chat messages and notifications.
+For the detailed architecture, data flow, and design decisions, see [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 ---
 
-## 🔄 How Live Match Updates Work
+## 🔄 Live Match Update Flow
 
-1. The match simulator generates ball-by-ball updates.
-2. The backend processes each delivery and updates the match state.
-3. Match information is saved in MongoDB.
-4. The backend sends live updates through WebSocket connections.
-5. The frontend receives the updates and refreshes the scoreboard.
-6. The system checks whether an important event involves a user's selected player.
-7. Relevant notifications are sent to the user.
+The live match update process works as follows:
 
-The backend acts as the main source of match information so that users receive consistent updates.
+1. The match simulator generates ball events.
+2. The backend processes and stores match updates.
+3. The live-update service broadcasts events to connected clients.
+4. The frontend receives and processes incoming events.
+5. The match scoreboard and relevant components update.
+6. Favourite-player events generate personalised notifications.
+
+The application also handles connection interruptions and attempts to recover missed updates.
 
 ---
 
 ## 🔐 Security
 
-I have included security measures to protect user accounts and application data.
+Security measures implemented in the application include:
 
-- Passwords are hashed before being stored.
-- JWT is used to authenticate users.
-- Role-based access control separates normal users and administrators.
-- Public signup does not allow users to create administrator accounts.
-- Protected API routes check user permissions.
-- API rate limiting helps prevent repeated unwanted requests.
-- CORS restricts requests to allowed origins.
-- Helmet adds important HTTP security headers.
-- Users can only access or manage their own personal data where ownership checks are required.
+- Password hashing using bcryptjs.
+- JWT-based authentication.
+- Role-based authorization.
+- Protected API routes.
+- Request validation and error handling.
+- Helmet security headers.
+- CORS configuration.
+- Rate limiting for signup.
+- WebSocket connection origin validation.
+- Environment variables for sensitive configuration.
+
+**Never commit real passwords, database connection strings, JWT secrets, or API keys to the repository.**
 
 ---
 
@@ -208,33 +192,34 @@ I have included security measures to protect user accounts and application data.
 Krikbuzz-Live/
 │
 ├── client/
-│   ├── public/
-│   └── src/
-│       ├── app/
-│       ├── layouts/
-│       ├── modules/
-│       │   ├── admin/
-│       │   ├── auth/
-│       │   ├── chat/
-│       │   ├── idols/
-│       │   ├── leaderboard/
-│       │   ├── live-engine/
-│       │   ├── match-centre/
-│       │   ├── notifications/
-│       │   └── predictions/
-│       ├── styles/
-│       └── tests/
+│   ├── src/
+│   │   ├── modules/
+│   │   │   ├── admin/
+│   │   │   ├── auth/
+│   │   │   ├── idols/
+│   │   │   ├── live-engine/
+│   │   │   ├── matches/
+│   │   │   ├── notifications/
+│   │   │   ├── predictions/
+│   │   │   └── chat/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── styles/
+│   │   └── tests/
+│   └── package.json
 │
 ├── server/
-│   ├── scripts/
 │   ├── src/
 │   │   ├── middleware/
 │   │   ├── models/
 │   │   ├── routes/
 │   │   ├── services/
-│   │   └── app.js
-│   └── tests/
+│   │   └── modules/
+│   ├── tests/
+│   └── package.json
 │
+├── ARCHITECTURE.md
 └── README.md
 ```
 
@@ -244,66 +229,61 @@ Krikbuzz-Live/
 
 ### Prerequisites
 
-Make sure the following are installed:
+Install the following:
 
 - Node.js
 - npm
 - MongoDB Atlas account or a local MongoDB instance
 - Git
 
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/MirudulaS/Krikbuzz-Live.git
-```
-
-```bash
 cd Krikbuzz-Live
 ```
 
-### 2. Install Backend Dependencies
+### 2. Backend Setup
 
 ```bash
 cd server
 npm install
 ```
 
-Create a `.env` file inside the `server` directory.
+Create a `.env` file using the `.env.example` template.
 
-Add the required environment variables:
+**PowerShell:**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Configure the backend environment variables:
 
 ```env
 PORT=5000
 NODE_ENV=development
 MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_secure_secret
-CLIENT_URL=http://localhost:5173
+JWT_SECRET=your_long_random_secret
 ADMIN_EMAIL=your_admin_email
 ADMIN_PASSWORD=your_admin_password
+CLIENT_URL=http://localhost:5173
+SIGNUP_LIMIT=50
 TRUST_PROXY=0
+KEEP_CYCLES=20
 ```
 
-Use your own MongoDB connection string and strong secret values. Never upload your `.env` file to GitHub.
+`GEMINI_API_KEY` may be added if the optional Gemini-powered functionality is enabled.
 
-### 3. Start the Backend
+Replace all example values with your own local configuration. Do not commit `.env`.
+
+Start the backend:
 
 ```bash
 npm run dev
 ```
 
-If your project uses a different development script, use the script defined in `server/package.json`.
-
-### 4. Create an Administrator Account
-
-From the server directory, run:
-
-```bash
-npm run create-admin
-```
-
-Use the administrator credentials configured in your environment variables.
-
-### 5. Install Frontend Dependencies
+### 3. Frontend Setup
 
 Open another terminal:
 
@@ -312,27 +292,65 @@ cd client
 npm install
 ```
 
-Create a `.env` file inside the `client` directory if required.
+Create the frontend environment file from `.env.example`:
 
-For local development, configure the API and WebSocket URLs according to your Vite proxy setup.
+```powershell
+Copy-Item .env.example .env
+```
 
-### 6. Start the Frontend
+Configure:
+
+```env
+VITE_API_URL=http://localhost:5000
+VITE_WS_URL=ws://localhost:5000/ws
+```
+
+Start the frontend:
 
 ```bash
 npm run dev
 ```
 
-Open the local URL shown by Vite, usually:
+Open the local URL displayed by Vite, usually:
 
 ```text
 http://localhost:5173
 ```
 
+### 4. Environment Example Files
+
+The repository should contain these templates:
+
+**`server/.env.example`**
+
+```env
+PORT=5000
+NODE_ENV=development
+MONGODB_URI=
+JWT_SECRET=
+ADMIN_EMAIL=
+ADMIN_PASSWORD=
+CLIENT_URL=http://localhost:5173
+SIGNUP_LIMIT=50
+TRUST_PROXY=0
+KEEP_CYCLES=20
+GEMINI_API_KEY=
+```
+
+**`client/.env.example`**
+
+```env
+VITE_API_URL=http://localhost:5000
+VITE_WS_URL=ws://localhost:5000/ws
+```
+
+These files contain configuration examples, not real credentials. Keep the actual `.env` files private.
+
 ---
 
 ## 🧪 Testing
 
-I use automated tests to check the backend and frontend functionality.
+The project includes backend and frontend automated tests.
 
 ### Backend Tests
 
@@ -342,6 +360,10 @@ From the `server` directory:
 npm test
 ```
 
+**Latest reported result:**
+- 169 tests passed.
+- 0 tests failed.
+
 ### Frontend Tests
 
 From the `client` directory:
@@ -350,39 +372,74 @@ From the `client` directory:
 npm test
 ```
 
-### Frontend Production Build
+**Latest reported result:**
+- 14 test files passed.
+- 154 tests passed.
+
+### Production Build
+
+From the `client` directory:
 
 ```bash
 npm run build
 ```
 
-The production build checks whether the frontend can be compiled for deployment.
+**Latest reported result:** Production build completed successfully.
+
+These results reflect the latest local test run, not a continuous production monitoring report.
 
 ---
 
-## 🌐 Live Application
+## 🔑 Demo Login Credentials
 
-- **Frontend:** https://client-eight-theta-50.vercel.app/
-- **Backend:** https://krikbuzz-live-ulhe.onrender.com
-- **GitHub Repository:** https://github.com/MirudulaS/Krikbuzz-Live
+Use the following dedicated demo accounts to evaluate the application.
+
+| Account | Email | Password |
+|---|---|---|
+| Fan | `david@gmail.com` | `12345678` |
+| Administrator | `admin@example.com` | `Miru@946` |
+
+Replace these placeholders with verified demo-account credentials before submission.
+
+Use dedicated demonstration accounts with limited permissions. Never publish personal account credentials or production secrets.
+
+---
+
+## 🤖 AI Usage Log
+
+AI-assisted tools were used as development support during the project.
+
+They helped with:
+
+- Understanding technical concepts and implementation approaches.
+- Debugging errors and investigating unexpected behaviour.
+- Reviewing code and identifying possible improvements.
+- Exploring test cases and edge cases.
+- Improving documentation and README clarity.
+
+AI-generated suggestions were reviewed before being used. I made the final implementation decisions, tested the application, and worked through the code to understand its functionality, architecture, and behaviour.
+
+I take responsibility for the final implementation and project behaviour.
 
 ---
 
 ## 🔮 Future Improvements
 
-- Browser push notifications for important player events.
-- More detailed player statistics and match insights.
-- Additional prediction types and scoring options.
-- Improved match data integration.
-- More interactive cricket character animations.
-- Additional accessibility and animation preferences.
+- Browser push notifications.
+- Integration with external live cricket data providers.
+- Additional prediction categories.
+- More detailed player statistics.
+- Further accessibility improvements.
+- Additional match insights and fan engagement features.
 
 ---
 
 ## 👩‍💻 Developer
 
-**Individual Project**
+**Developed as an individual full-stack project.**
 
-Developed independently by me as a full-stack cricket engagement application.
+GitHub: [MirudulaS](https://github.com/MirudulaS)
 
-**GitHub:** [MirudulaS](https://github.com/MirudulaS)
+---
+
+**Krikbuzz Live — Don't follow every ball. Follow the moments that matter to you.**
