@@ -95,7 +95,7 @@ Krikbuzz Live addresses this by providing a personalised experience where users 
 | Match player management | Completed |
 | Interactive cricket animations | Completed |
 
-*Features are marked as completed based on their implementation and testing.*
+*Features are marked as completed based on implementation and testing.*
 
 ---
 
