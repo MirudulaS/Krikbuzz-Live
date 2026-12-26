@@ -95,7 +95,7 @@ Krikbuzz Live addresses this by providing a personalised experience where users 
 | Match player management | Completed |
 | Interactive cricket animations | Completed |
 
-*Status reflects the implemented project features. Availability of individual features should also be verified against the deployed application.*
+*Features are marked as completed based on their implementation and testing.*
 
 ---
 
@@ -181,8 +181,6 @@ Security measures implemented in the application include:
 - Rate limiting for signup.
 - WebSocket connection origin validation.
 - Environment variables for sensitive configuration.
-
-**Never commit real passwords, database connection strings, JWT secrets, or API keys to the repository.**
 
 ---
 
@@ -273,10 +271,6 @@ TRUST_PROXY=0
 KEEP_CYCLES=20
 ```
 
-`GEMINI_API_KEY` may be added if the optional Gemini-powered functionality is enabled.
-
-Replace all example values with your own local configuration. Do not commit `.env`.
-
 Start the backend:
 
 ```bash
@@ -343,8 +337,6 @@ GEMINI_API_KEY=
 VITE_API_URL=http://localhost:5000
 VITE_WS_URL=ws://localhost:5000/ws
 ```
-
-These files contain configuration examples, not real credentials. Keep the actual `.env` files private.
 
 ---
 
