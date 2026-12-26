@@ -14,10 +14,13 @@ import {
   validateMessageText,
 } from "../utils/chatUtils.js";
 
+const MAX_RECONNECT_PAGES = 10;
+
 export function useChat(matchId) {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [loadMoreError, setLoadMoreError] = useState(null);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [sending, setSending] = useState(false);
@@ -27,10 +30,10 @@ export function useChat(matchId) {
 
   const sendingRef = useRef(false);
   const requestRef = useRef(0);
-  const loadMoreRef = useRef(false);
+  const messagesRef = useRef(messages);
+  messagesRef.current = messages;
 
   const connection = useLiveSelector((state) => state.connection);
-  const prevConnectionRef = useRef(connection);
 
   const refresh = useCallback(() => setRefreshTick((tick) => tick + 1), []);
 
@@ -44,6 +47,7 @@ export function useChat(matchId) {
 
     setLoading(true);
     setError(null);
+    setLoadMoreError(null);
 
     fetchChatMessages(matchId, {}, controller.signal)
       .then((rows) => {
@@ -75,34 +79,42 @@ export function useChat(matchId) {
         setMessages((prev) => mergeMessages(prev, [event.message]));
       }
 
-      if (event.type === "chat_deleted" && event.matchId === matchId && typeof event.id === "string") {
+      if (
+        event.type === "chat_deleted" &&
+        event.matchId === matchId &&
+        typeof event.id === "string"
+      ) {
         setMessages((prev) => prev.filter((message) => message.id !== event.id));
       }
     });
   }, [matchId]);
 
-  // Reconnect recovery: fetch the latest messages without dropping older ones.
+  // Connection/reconnect recovery: fetch newer pages until we overlap known
+  // messages. mergeMessages de-duplicates by id, so recovered messages never
+  // appear twice. Running on every connect also closes the gap between the
+  // first REST load and the socket opening.
   useEffect(() => {
-    const prev = prevConnectionRef.current;
-    prevConnectionRef.current = connection;
-
-    if (
-      !matchId ||
-      connection !== "connected" ||
-      (prev !== "reconnecting" && prev !== "offline" && prev !== "disconnected")
-    ) {
-      return;
-    }
+    if (!matchId || connection !== "connected") return undefined;
 
     let active = true;
-    fetchChatMessages(matchId, {}, undefined)
-      .then((rows) => {
+    const knownIds = new Set(messagesRef.current.map((message) => message.id));
+
+    async function recover() {
+      let before;
+      for (let page = 0; page < MAX_RECONNECT_PAGES; page += 1) {
+        const rows = await fetchChatMessages(matchId, before ? { before } : {});
         if (!active) return;
-        setMessages((prevMessages) => mergeMessages(prevMessages, rows));
-      })
-      .catch(() => {
-        // Keep the current list; a later event can retry.
-      });
+        if (rows.length === 0) return;
+        setMessages((prev) => mergeMessages(prev, rows));
+        if (rows.some((message) => knownIds.has(message.id))) return;
+        if (rows.length < CHAT_PAGE_SIZE) return;
+        before = rows[0].createdAt;
+      }
+    }
+
+    recover().catch(() => {
+      // Keep the current list; a later event can retry.
+    });
 
     return () => {
       active = false;
@@ -115,18 +127,16 @@ export function useChat(matchId) {
     const oldest = messages[0];
     if (!oldest) return;
 
-    loadMoreRef.current = true;
     setLoadingMore(true);
-    setError(null);
+    setLoadMoreError(null);
 
     try {
       const rows = await fetchChatMessages(matchId, { before: oldest.createdAt });
       setMessages((prev) => mergeMessages(rows, prev));
       setHasMore(rows.length >= CHAT_PAGE_SIZE);
     } catch (err) {
-      setError(err?.message || "Could not load older messages.");
+      setLoadMoreError(err?.message || "Could not load older messages.");
     } finally {
-      loadMoreRef.current = false;
       setLoadingMore(false);
     }
   }, [matchId, loadingMore, hasMore, messages]);
@@ -160,25 +170,29 @@ export function useChat(matchId) {
     [matchId],
   );
 
-  const remove = useCallback(async (messageId) => {
-    setDeletingId(messageId);
-    setSendError(null);
+  const remove = useCallback(
+    async (messageId) => {
+      setDeletingId(messageId);
+      setSendError(null);
 
-    try {
-      await deleteChatMessage(matchId, messageId);
-      setMessages((prev) => prev.filter((message) => message.id !== messageId));
-    } catch (err) {
-      setSendError(err?.message || "Could not delete this message.");
-      throw err;
-    } finally {
-      setDeletingId(null);
-    }
-  }, [matchId]);
+      try {
+        await deleteChatMessage(matchId, messageId);
+        setMessages((prev) => prev.filter((message) => message.id !== messageId));
+      } catch (err) {
+        setSendError(err?.message || "Could not delete this message.");
+        throw err;
+      } finally {
+        setDeletingId(null);
+      }
+    },
+    [matchId],
+  );
 
   return {
     messages,
     loading,
     error,
+    loadMoreError,
     hasMore,
     loadingMore,
     sending,

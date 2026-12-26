@@ -286,6 +286,15 @@ export function useLiveMatch(matchId) {
           break;
         }
 
+        case "notification": {
+          // Favourite player alerts stay on the feature channel.
+          if (message.matchId === matchId) {
+            emitFeatureEvent(message);
+          }
+
+          break;
+        }
+
         default:
           // Other feature events are outside M1-M3.
           break;

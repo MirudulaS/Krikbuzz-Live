@@ -15,7 +15,10 @@ export default function ChatMessageItem({
       data-current={isOwn ? "true" : undefined}
     >
       <div className="chat-message__meta">
-        <span className="chat-message__name">{message.name}</span>
+        <span className="chat-message__sender">
+          <span className="chat-message__name">{message.name}</span>
+          {isOwn ? <span className="chat-message__you">You</span> : null}
+        </span>
         <time className="chat-message__time" dateTime={message.createdAt}>
           {formatChatTime(message.createdAt)}
         </time>

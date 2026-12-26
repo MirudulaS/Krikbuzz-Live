@@ -90,6 +90,24 @@ export function mockFetch(handler) {
 
     let result = await handler({ url, method, body, headers });
 
+    // Default responses for the new idol and notification endpoints so existing
+    // match-page tests keep working without each test mocking them.
+    const is404 = result && typeof result === "object" && "status" in result && result.status === 404;
+    if (result === undefined || is404) {
+      if (url.startsWith("/api/matches/") && url.endsWith("/players")) {
+        result = { players: [] };
+      } else if (url.startsWith("/api/matches/") && url.endsWith("/idols")) {
+        if (method === "GET") result = { playerIds: [], players: [] };
+        else result = { playerIds: [], players: [] };
+      } else if (url.startsWith("/api/notifications/preferences")) {
+        result = { preferences: { inApp: true, browser: false, celebrations: true } };
+      } else if (url.startsWith("/api/notifications") && method === "GET") {
+        result = { notifications: [], unreadCount: 0 };
+      } else if (url.startsWith("/api/notifications") && method === "PATCH") {
+        result = { read: true };
+      }
+    }
+
     let status =
       result &&
       typeof result === "object" &&

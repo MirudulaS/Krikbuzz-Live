@@ -432,4 +432,74 @@ describe("M6 chat", () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(true).toBe(true);
   });
+
+  it("keeps the typed message after a failed send and allows a retry", async () => {
+    seedSession(FAN);
+    const { state } = setupMatch({
+      messages: [],
+      onChatPost: ({ body, call }) => {
+        if (call === 1) return { status: 500, body: { error: "Something went wrong" } };
+        const trimmed = body.text.trim();
+        const saved = {
+          id: "retry-1",
+          matchId: "demo",
+          userId: FAN.id,
+          name: FAN.name,
+          text: trimmed,
+          createdAt: "2026-01-01T00:02:00.000Z",
+        };
+        state.messages = [...state.messages, saved];
+        return { status: 201, body: { message: saved } };
+      },
+    });
+    await openMatch();
+
+    const textarea = screen.getByPlaceholderText("Type a message...");
+    fireEvent.change(textarea, { target: { value: "  try again  " } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong");
+    expect(textarea.value).toBe("  try again  ");
+    expect(screen.getByRole("button", { name: "Send" })).not.toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(await screen.findByText("try again")).toBeInTheDocument();
+    expect(textarea.value).toBe("");
+  });
+
+  it("recovers missed messages after reconnect without duplicates", async () => {
+    seedSession(FAN);
+    const { state } = setupMatch({ messages: [MESSAGE_A] });
+    renderApp(["/matches/demo"]);
+    await screen.findByText("Hello everyone");
+
+    await waitFor(() => expect(FakeWebSocket.instances).toHaveLength(1));
+    const socket = FakeWebSocket.last;
+    socket.open();
+
+    state.messages = [
+      ...state.messages,
+      {
+        id: "m-missed",
+        matchId: "demo",
+        userId: "u9",
+        name: "New Fan",
+        text: "Missed while offline",
+        createdAt: "2026-01-01T00:05:00.000Z",
+      },
+    ];
+
+    Object.defineProperty(window.navigator, "onLine", { configurable: true, get: () => false });
+    window.dispatchEvent(new Event("offline"));
+    await waitFor(() => expect(socket.closed).toBe(true));
+
+    Object.defineProperty(window.navigator, "onLine", { configurable: true, get: () => true });
+    window.dispatchEvent(new Event("online"));
+    await waitFor(() => expect(FakeWebSocket.instances.length).toBeGreaterThan(1));
+    FakeWebSocket.last.open();
+
+    expect(await screen.findByText("Missed while offline")).toBeInTheDocument();
+    expect(screen.getAllByText("Hello everyone")).toHaveLength(1);
+    expect(state.getCalls).toBeGreaterThan(1);
+  });
 });

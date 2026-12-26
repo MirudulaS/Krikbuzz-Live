@@ -11,7 +11,10 @@ import simulateRoutes from "./routes/simulate.js";
 import predictionRoutes from "./routes/predictions.js";
 import leaderboardRoutes, { matchLeaderboard } from "./routes/leaderboard.js";
 import chatRoutes from "./routes/chat.js";
+import idolRoutes from "./routes/idols.js";
 import askRoutes from "./routes/ask.js";
+import adminRoutes from "./routes/admin.js";
+import notificationRoutes from "./routes/notifications.js";
 
 const app = express();
 
@@ -53,9 +56,12 @@ app.use("/api/matches/:id/simulate", simulateRoutes);
 // Fan features.
 app.use("/api/matches/:id/predictions", predictionRoutes);
 app.use("/api/matches/:id/chat", chatRoutes);
+app.use("/api/matches/:id/idols", idolRoutes);
 app.use("/api/matches/:id/ask", askRoutes);
 app.use("/api/matches/:id/leaderboard", matchLeaderboard);
 app.use("/api/leaderboard", leaderboardRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 // Unknown routes.
 app.use((req, res) => {

@@ -6,6 +6,7 @@ const PATHS = {
   simulator: "M5 7h14M5 12h14M5 17h14M9 5v4M15 10v4M7 15v4",
   leaderboard: "M8 4h8v5a4 4 0 0 1-8 0V4ZM8 5H5v1a3 3 0 0 0 3 3M16 5h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M9 17h6v3H9z",
   logout: "M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9",
+  bell: "M6 9a6 6 0 0 1 12 0c0 4 1.5 5.5 2 6H4c.5-.5 2-2 2-6ZM10 19a2 2 0 0 0 4 0",
   arrowDown: "M12 5v14M6 13l6 6 6-6",
   retry: "M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 4v4h-4M6 20v-4h4",
 };

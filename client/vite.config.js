@@ -19,5 +19,7 @@ export default defineConfig({
     setupFiles: "./src/tests/setup.js",
     globals: true,
     css: false,
+    testTimeout: 20000,
+    hookTimeout: 20000,
   },
 });

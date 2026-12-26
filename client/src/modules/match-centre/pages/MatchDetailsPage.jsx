@@ -7,6 +7,8 @@ import CommentaryFeed from "../components/CommentaryFeed.jsx";
 import PredictionsPanel from "../../predictions/components/PredictionsPanel.jsx";
 import MatchLeaderboard from "../../leaderboard/components/MatchLeaderboard.jsx";
 import ChatPanel from "../../chat/components/ChatPanel.jsx";
+import IdolsPanel from "../../idols/components/IdolsPanel.jsx";
+import NotificationHistory from "../../notifications/components/NotificationHistory.jsx";
 import ConnectionStatus from "../../live-engine/components/ConnectionStatus.jsx";
 import { ErrorState, SkeletonBlock } from "../../../shared/components/StateViews.jsx";
 import { useDocumentTitle } from "../../../shared/hooks/useDocumentTitle.js";
@@ -63,6 +65,8 @@ function MatchView({ matchId }) {
         <PredictionsPanel matchId={matchId} />
         <MatchLeaderboard matchId={matchId} />
         <ChatPanel matchId={matchId} />
+        <IdolsPanel matchId={matchId} />
+        <NotificationHistory matchId={matchId} />
         <CommentaryFeed />
       </div>
       <aside className="match-page__context" aria-label="Match summary">

@@ -4,6 +4,9 @@ import BrandLogo from "../shared/components/BrandLogo.jsx";
 import Icon from "../shared/components/Icon.jsx";
 import LiveIndicator from "../modules/live-engine/components/LiveIndicator.jsx";
 import ConnectionStatus from "../modules/live-engine/components/ConnectionStatus.jsx";
+import NotificationBell from "../modules/notifications/components/NotificationBell.jsx";
+import NotificationToast from "../modules/notifications/components/NotificationToast.jsx";
+import CelebrationOverlay from "../modules/notifications/components/CelebrationOverlay.jsx";
 import { ROLES, ROUTES } from "../shared/constants/routes.js";
 
 const FAN_NAV = [
@@ -59,6 +62,7 @@ export default function MainLayout() {
         </div>
 
         <div className="topbar__user">
+          <NotificationBell />
           <span className="topbar__user-text">
             <span className="topbar__user-name">{user?.name}</span>
             <span className="topbar__user-role">{isAdmin ? "Admin" : "Fan"}</span>
@@ -102,6 +106,8 @@ export default function MainLayout() {
         <main className="main-content" id="main-content" tabIndex={-1}>
           <Outlet />
         </main>
+        <NotificationToast />
+        <CelebrationOverlay />
       </div>
 
       <nav className="bottom-nav" aria-label="Mobile navigation">

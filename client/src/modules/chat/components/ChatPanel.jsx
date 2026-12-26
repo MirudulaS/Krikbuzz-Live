@@ -36,7 +36,7 @@ export default function ChatPanel({ matchId }) {
         </p>
       </header>
 
-      {chat.error ? (
+      {chat.error && chat.messages.length === 0 ? (
         <ErrorState
           title="Could not load chat"
           message={chat.error}
@@ -59,6 +59,12 @@ export default function ChatPanel({ matchId }) {
           onDelete={chat.deleteMessage}
         />
       )}
+
+      {chat.loadMoreError ? (
+        <p className="chat-card__inline-error" role="alert">
+          {chat.loadMoreError}
+        </p>
+      ) : null}
 
       <ChatComposer
         onSend={chat.send}

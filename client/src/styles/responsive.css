@@ -337,17 +337,113 @@
   }
 }
 
-/* Chat mobile */
+/* Chat, idols and notifications on tablets and phones */
+@media (max-width: 767px) {
+  .idols__list {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  }
+
+  .notifications__prefs {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 640px) {
   .chat-messages {
     max-height: 280px;
+    padding: 10px;
   }
+
+  .chat-message {
+    max-width: 100%;
+  }
+
   .chat-composer__footer {
     flex-direction: column;
     align-items: stretch;
   }
-  .chat-composer__footer .btn {
+
+  .chat-composer__footer .btn,
+  .chat-composer__send {
     width: 100%;
+    margin-left: 0;
+  }
+
+  .chat-composer__error {
+    flex: none;
+    min-width: 0;
+  }
+
+  .idols__head {
+    flex-direction: column;
+  }
+
+  .idols__summary {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .idols__list {
+    grid-template-columns: 1fr;
+  }
+
+  .idols__actions .btn {
+    width: 100%;
+  }
+
+  .notification-panel {
+    position: fixed;
+    top: calc(var(--topbar-height) + 8px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: min(440px, 68vh);
+  }
+
+  .notification-toast {
+    top: calc(var(--topbar-height) + 10px);
+    left: 14px;
+    right: 14px;
+    max-width: none;
+  }
+
+  .celebration {
+    left: 12px;
+    right: 12px;
+    bottom: calc(var(--bottom-nav-height) + 16px);
+    width: auto;
+    padding: 12px 14px;
+  }
+
+  .celebration__label {
+    font-size: 1.1rem;
+  }
+
+  .celebration--six .celebration__label {
+    font-size: 1.4rem;
+  }
+
+  .celebration--fifty .celebration__label {
+    font-size: 1.35rem;
+  }
+
+  .celebration--hundred .celebration__label {
+    font-size: 1.6rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .idols__player {
+    padding: 12px;
+  }
+
+  .idols__avatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .celebration__message {
+    font-size: 0.78rem;
   }
 }
 
@@ -360,5 +456,14 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .celebration {
+    display: none !important;
+  }
+
+  .notification-toast,
+  .notification-toast__dot {
+    animation: none !important;
   }
 }

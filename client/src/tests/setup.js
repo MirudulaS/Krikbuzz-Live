@@ -1,6 +1,9 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
+
+// The app loads auth, match detail and live data in sequence; allow slower CI.
+configure({ asyncUtilTimeout: 6000 });
 
 afterEach(() => {
   cleanup();

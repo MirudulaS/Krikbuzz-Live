@@ -12,6 +12,9 @@ import {
 import { configureApi } from "../../../shared/services/api.js";
 import { liveSocket } from "../../live-engine/services/liveSocket.js";
 import { liveStore } from "../../live-engine/state/liveMatchStore.js";
+import { resetIdolStore } from "../../idols/state/idolStore.js";
+import { resetNotificationEvents } from "../../notifications/state/notificationEvents.js";
+import { resetPreferencesStore } from "../../notifications/state/notificationPreferencesStore.js";
 import * as authService from "../services/authService.js";
 
 const AuthContext = createContext(null);
@@ -36,6 +39,9 @@ export function AuthProvider({ children }) {
   const clearUserState = useCallback(() => {
     liveSocket.disconnect();
     liveStore.reset();
+    resetIdolStore();
+    resetNotificationEvents();
+    resetPreferencesStore();
     authService.clearSession();
     tokenRef.current = null;
   }, []);

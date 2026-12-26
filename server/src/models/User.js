@@ -14,6 +14,11 @@ const userSchema = new mongoose.Schema(
     },
     passwordHash: { type: String, required: true, select: false }, // hidden unless asked for
     role: { type: String, enum: ["fan", "admin"], default: "fan" },
+    notificationPrefs: {
+      inApp: { type: Boolean, default: true },
+      browser: { type: Boolean, default: false },
+      celebrations: { type: Boolean, default: true },
+    },
   },
   { timestamps: true }
 );

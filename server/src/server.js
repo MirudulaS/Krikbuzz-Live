@@ -3,8 +3,12 @@ import mongoose from "mongoose";
 import app from "./app.js";
 import User from "./models/User.js";
 import Match from "./models/Match.js";
+import MatchPlayer from "./models/MatchPlayer.js";
+import Favourite from "./models/Favourite.js";
+import Notification from "./models/Notification.js";
 import Ball from "./models/Ball.js";
 import * as simulator from "./services/simulator.js";
+import { ensureDemoRoster } from "./services/roster.js";
 import Prediction from "./models/Prediction.js";
 import ChatMessage from "./models/ChatMessage.js";
 import { createHub } from "./services/websocket.js";
@@ -32,7 +36,13 @@ async function start() {
   console.log("MongoDB connected");
 
   // Build the unique indexes before accepting traffic
-  await Promise.all([User.init(), Match.init(), Ball.init(), Prediction.init(), ChatMessage.init()]);
+  await Promise.all([User.init(), Match.init(), MatchPlayer.init(), Favourite.init(), Notification.init(), Ball.init(), Prediction.init(), ChatMessage.init()]);
+  // Replace the old global notificationId index with the per-user unique index.
+  try {
+    await Notification.syncIndexes();
+  } catch (err) {
+    console.warn("Notification index sync:", err.message);
+  }
 
   const port = process.env.PORT || 5000;
   const server = app.listen(port, () => console.log(`Server running on port ${port}`));
@@ -44,6 +54,7 @@ async function start() {
   });
   setHub(hub);
   startLive();
+  await ensureDemoRoster();
   const resumed = await simulator.resume();
   if (resumed.length) console.log(`Simulator running: ${resumed.join(", ")}`);
 
