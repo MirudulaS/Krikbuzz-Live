@@ -399,9 +399,6 @@ Use the following dedicated demo accounts to evaluate the application.
 | Fan | `david@gmail.com` | `12345678` |
 | Administrator | `admin@example.com` | `Miru@946` |
 
-Replace these placeholders with verified demo-account credentials before submission.
-
-Use dedicated demonstration accounts with limited permissions. Never publish personal account credentials or production secrets.
 
 ---
 
