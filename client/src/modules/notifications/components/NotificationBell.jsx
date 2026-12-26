@@ -97,7 +97,15 @@ export default function NotificationBell({ matchId = null }) {
                   className={`notification-panel__item${item.read ? "" : " is-unread"}`}
                 >
                   <div className="notification-panel__meta">
-                    <span>{item.eventType.replace(/_/g, " ")}</span>
+                    <span>
+                      {item.playerName || item.eventType.replace(/_/g, " ")}
+                      {item.playerName ? (
+                        <span className="notification-panel__type">
+                          {" "}
+                          · {item.eventType.replace(/_/g, " ")}
+                        </span>
+                      ) : null}
+                    </span>
                     <time dateTime={item.timestamp}>{formatTime(item.timestamp)}</time>
                   </div>
                   <p className="notification-panel__message">{item.message}</p>

@@ -5,6 +5,7 @@ import { useAdminDashboard } from "../hooks/useAdminDashboard.js";
 import AdminStats from "../components/AdminStats.jsx";
 import SimulatorStatus from "../components/SimulatorStatus.jsx";
 import MatchMonitor from "../components/MatchMonitor.jsx";
+import MatchPlayerManagement from "../components/MatchPlayerManagement.jsx";
 import SimulatorControls from "../components/SimulatorControls.jsx";
 import AdminActivity from "../components/AdminActivity.jsx";
 import {
@@ -75,6 +76,11 @@ export default function AdminDashboard() {
             dashboard={dashboard}
             matches={matches}
             selectedMatchId={selectedMatchId}
+            onSelectMatch={selectMatch}
+          />
+          <MatchPlayerManagement
+            matches={matches}
+            matchId={selectedMatchId}
             onSelectMatch={selectMatch}
           />
           <SimulatorStatus dashboard={dashboard} />

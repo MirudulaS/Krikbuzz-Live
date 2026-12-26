@@ -71,7 +71,10 @@ export default function NotificationHistory({ matchId = null }) {
               className={`notifications__item${n.read ? "" : " is-unread"}`}
             >
               <div className="notifications__meta">
-                <span className="notifications__type">{n.eventType.replace(/_/g, " ")}</span>
+                <span className="notifications__type">
+                  {n.playerName ? `${n.playerName} · ` : ""}
+                  {n.eventType.replace(/_/g, " ")}
+                </span>
                 <time dateTime={n.timestamp}>
                   {new Date(n.timestamp).toLocaleTimeString([], {
                     hour: "2-digit",

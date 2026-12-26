@@ -9,13 +9,28 @@ import { perUser } from "../middleware/rateLimit.js";
 const router = Router();
 const limit = perUser(60, 60 * 1000, "Too many notification requests. Try again shortly.");
 
+const EVENT_TITLES = {
+  enters_batting: "In to bat",
+  starts_bowling: "Into the attack",
+  four: "FOUR!",
+  six: "SIX!",
+  fifty: "HALF-CENTURY!",
+  hundred: "CENTURY!",
+  dismissed: "Dismissed",
+  bowler_wicket: "WICKET!",
+};
+
 function publicNotification(n) {
   return {
     id: String(n._id),
     notificationId: n.notificationId,
     matchId: n.matchId,
     playerId: n.playerId,
+    playerName: n.playerName ?? "",
+    playerRole: n.playerRole ?? "",
+    playerTeam: n.playerTeam ?? "",
     eventType: n.eventType,
+    title: n.title || EVENT_TITLES[n.eventType] || "",
     seq: n.seq,
     timestamp: n.timestamp,
     message: n.message,

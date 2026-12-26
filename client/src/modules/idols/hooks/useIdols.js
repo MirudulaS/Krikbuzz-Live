@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "../../auth/context/AuthContext.jsx";
+import { subscribeFeatureEvents } from "../../live-engine/services/featureEvents.js";
 import { fetchIdols, fetchMatchPlayers, updateIdols } from "../services/idolService.js";
 import { setIdolIds } from "../state/idolStore.js";
 
@@ -15,6 +16,7 @@ export function useIdols(matchId) {
   const [players, setPlayers] = useState([]);
   const [selected, setSelected] = useState([]);
   const [saved, setSaved] = useState([]);
+  const [unavailablePlayers, setUnavailablePlayers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -36,9 +38,13 @@ export function useIdols(matchId) {
       if (requestId !== requestRef.current) return;
       const rosterIds = new Set(roster.map((player) => player.id));
       const validIds = idols.playerIds.filter((id) => rosterIds.has(id));
+      const unavailable = (idols.unavailablePlayers ?? []).filter(
+        (player) => player && !rosterIds.has(player.id),
+      );
       setPlayers(roster);
       setSelected(validIds);
       setSaved(validIds);
+      setUnavailablePlayers(unavailable);
       if (userId) setIdolIds(userId, matchId, validIds);
     } catch (err) {
       if (requestId !== requestRef.current) return;
@@ -52,12 +58,28 @@ export function useIdols(matchId) {
     load();
   }, [load]);
 
+  // An admin roster change arrives on the existing match WebSocket.
+  useEffect(
+    () =>
+      subscribeFeatureEvents((event) => {
+        if (event?.type === "roster_updated" && event.matchId === matchId) {
+          load();
+        }
+      }),
+    [matchId, load],
+  );
+
   const toggle = useCallback(
     (playerId) => {
       if (!playerId) return;
       if (selected.includes(playerId)) {
         setSelected(selected.filter((id) => id !== playerId));
         setNotice(null);
+        return;
+      }
+      const player = players.find((item) => item.id === playerId);
+      if (!player || player.active === false) {
+        setNotice({ tone: "error", text: "This player is not available for idol selection." });
         return;
       }
       if (selected.length >= MAX_IDOLS) {
@@ -67,10 +89,11 @@ export function useIdols(matchId) {
         });
         return;
       }
+      if (selected.includes(playerId)) return;
       setSelected([...selected, playerId]);
       setNotice(null);
     },
-    [selected],
+    [selected, players],
   );
 
   const save = useCallback(async () => {
@@ -82,6 +105,7 @@ export function useIdols(matchId) {
       const result = await updateIdols(matchId, selected);
       setSelected(result.playerIds);
       setSaved(result.playerIds);
+      setUnavailablePlayers(result.unavailablePlayers ?? []);
       if (userId) setIdolIds(userId, matchId, result.playerIds);
       setNotice({
         tone: "success",
@@ -105,6 +129,7 @@ export function useIdols(matchId) {
     dirty,
     error,
     notice,
+    unavailablePlayers,
     toggle,
     save,
     refresh: load,

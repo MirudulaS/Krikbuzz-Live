@@ -273,9 +273,8 @@ function mockBallFind(t, allBalls) {
   });
 }
 
-function setupDetection(t, { balls = [], favourites = {} } = {}) {
+function setupDetection(t, { balls = [], favourites = {}, roster = demoRoster("demo") } = {}) {
   seqCounter = balls.length ? Math.max(...balls.map((b) => b.seq)) : 0;
-  const roster = demoRoster("demo");
   t.mock.method(MatchPlayer, "find", () => ({ lean: async () => roster }));
   mockBallFind(t, balls);
 
@@ -340,6 +339,12 @@ test("four, six and milestones are detected from saved balls only", async (t) =>
   assert.ok(saved.has(`u1:demo:9:${ARJUN}:four`));
   assert.ok(saved.has(`u1:demo:9:${ARJUN}:fifty`));
   assert.ok(!saved.has(`u1:demo:9:${ARJUN}:hundred`));
+  assert.equal(saved.get(`u1:demo:9:${ARJUN}:four`).playerName, "Arjun Rao");
+  assert.equal(saved.get(`u1:demo:9:${ARJUN}:four`).title, "FOUR!");
+  assert.equal(saved.get(`u1:demo:9:${ARJUN}:four`).message, "Arjun Rao hit a FOUR!");
+  assert.equal(saved.get(`u1:demo:9:${ARJUN}:fifty`).message, "Arjun Rao scored a HALF-CENTURY!");
+  assert.equal(broadcasts[0].data.playerName, "Arjun Rao");
+  assert.equal(broadcasts[0].data.message, "Arjun Rao hit a FOUR!");
 });
 
 test("a hundred is detected on a later ball without repeating milestones", async (t) => {
@@ -359,6 +364,8 @@ test("a hundred is detected on a later ball without repeating milestones", async
   const types = broadcasts.map((b) => b.data.eventType);
   assert.deepEqual(types, ["six", "hundred"]);
   assert.ok(saved.has(`u1:demo:17:${ARJUN}:hundred`));
+  assert.equal(saved.get(`u1:demo:17:${ARJUN}:hundred`).playerName, "Arjun Rao");
+  assert.equal(saved.get(`u1:demo:17:${ARJUN}:hundred`).message, "Arjun Rao scored a CENTURY!");
 
   // Re-processing the same saved ball creates no duplicates and publishes nothing.
   const before = broadcasts.length;
@@ -400,7 +407,7 @@ test("dismissal and bowler wicket are separate, and run-outs are not bowler wick
     batter: "Rohan Das",
     wicket: { kind: "bowled", playerOut: "Rohan Das" },
   });
-  const { broadcasts } = setupDetection(t, {
+  const { saved, broadcasts } = setupDetection(t, {
     balls: [runOut, bowled],
     favourites,
   });
@@ -409,12 +416,19 @@ test("dismissal and bowler wicket are separate, and run-outs are not bowler wick
   const runOutTypes = broadcasts.map((b) => b.data.eventType);
   assert.ok(runOutTypes.includes("dismissed"));
   assert.ok(!runOutTypes.includes("bowler_wicket"));
+  assert.equal(saved.get("u1:demo:1:arjun-rao-t0:dismissed").message, "Arjun Rao has been dismissed.");
 
   broadcasts.length = 0;
   await processBall(bowled, demo);
   const bowledEvents = broadcasts.map((b) => `${b.data.eventType}:${b.data.playerId}`);
   assert.ok(bowledEvents.includes(`dismissed:${ROHAN}`));
   assert.ok(bowledEvents.includes(`bowler_wicket:${RAMESH}`));
+  assert.equal(saved.get("u2:demo:2:rohan-das-t0:dismissed").playerName, "Rohan Das");
+  assert.equal(saved.get("u3:demo:2:ramesh-yadav-t1:bowler_wicket").playerName, "Ramesh Yadav");
+  assert.equal(
+    saved.get("u3:demo:2:ramesh-yadav-t1:bowler_wicket").message,
+    "Ramesh Yadav took a WICKET!",
+  );
 });
 
 test("openers enter once, even after a wide first ball, and bowler changes are detected", async (t) => {
@@ -433,7 +447,7 @@ test("openers enter once, even after a wide first ball, and bowler changes are d
     bowler: "Manoj Pillai",
     wicket: { kind: "caught", playerOut: "Arjun Rao" },
   });
-  const { broadcasts } = setupDetection(t, {
+  const { saved, broadcasts } = setupDetection(t, {
     balls: [wide, second, wicket],
     favourites,
   });
@@ -447,6 +461,9 @@ test("openers enter once, even after a wide first ball, and bowler changes are d
     `enters_batting:${VIKRAM}`,
     `starts_bowling:${RAMESH}`,
   ]);
+  assert.equal(saved.get(`u1:demo:1:${ARJUN}:enters_batting`).message, "Arjun Rao is coming in to bat!");
+  assert.equal(saved.get(`u2:demo:1:${VIKRAM}:enters_batting`).message, "Vikram Iyer is coming in to bat!");
+  assert.equal(saved.get(`u4:demo:1:${RAMESH}:starts_bowling`).message, "Ramesh Yadav is coming on to bowl!");
 
   broadcasts.length = 0;
   await processBall(second, demo);
@@ -495,8 +512,27 @@ test("all followers persist their own notification, and old favourites stop futu
   await processBall(vikramSix, demo);
   assert.ok(saved.has(`u2:demo:4:${VIKRAM}:six`));
   assert.ok(!saved.has(`u1:demo:4:${VIKRAM}:six`));
+  assert.equal(saved.get(`u2:demo:4:${VIKRAM}:six`).message, "Vikram Iyer hit a SIX!");
+  assert.equal(saved.get(`u2:demo:4:${VIKRAM}:six`).playerName, "Vikram Iyer");
   assert.equal(broadcasts.length, 1);
   assert.equal(broadcasts[0].data.playerId, VIKRAM);
+  assert.equal(broadcasts[0].data.playerName, "Vikram Iyer");
+});
+
+test("inactive or removed players do not generate future notifications", async (t) => {
+  const roster = demoRoster("demo").map((player) =>
+    player.playerId === ARJUN ? { ...player, active: false } : player,
+  );
+  const four = makeBall({ seq: 1, ball: 1, runs: 4 });
+  const { saved, broadcasts } = setupDetection(t, {
+    balls: [four],
+    favourites: { [`demo:${ARJUN}`]: ["u1"] },
+    roster,
+  });
+
+  await processBall(four, demo);
+  assert.equal(saved.size, 0);
+  assert.equal(broadcasts.length, 0);
 });
 
 // ---------- Notification routes ----------
@@ -687,4 +723,50 @@ test("notification preferences can be read and updated by the logged-in user", a
 
   const invalid = await request("PATCH", "/notifications/preferences", me.token, { inApp: "yes" });
   assert.equal(invalid.status, 400);
+});
+
+// ---------- Individual idol performance route ----------
+
+test("performance API requires login, scopes players and validates active roster membership", async (t) => {
+  setupIdolRoutes(t);
+  const me = login(t);
+  t.mock.method(Ball, "findOne", () => ({
+    sort: () => ({ lean: async () => null }),
+  }));
+
+  assert.equal((await request("GET", "/matches/demo/idols/performance")).status, 401);
+
+  const selected = await request(
+    "GET",
+    `/matches/demo/idols/performance?playerIds=${ARJUN},${MANOJ}`,
+    me.token,
+  );
+  assert.equal(selected.status, 200);
+  const body = await selected.json();
+  assert.equal(body.matchId, "demo");
+  assert.deepEqual(body.players.map((p) => p.player.id), [ARJUN, MANOJ]);
+  assert.equal(body.players[0].player.name, "Arjun Rao");
+  assert.equal(body.players[0].batting.runs, 0);
+  assert.equal(body.players[0].status, "Awaiting start");
+  assert.deepEqual(body.players[0].recentEvents, []);
+
+  const outsider = await request(
+    "GET",
+    "/matches/demo/idols/performance?playerIds=not-a-player-t0",
+    me.token,
+  );
+  assert.equal(outsider.status, 400);
+
+  const tooMany = await request(
+    "GET",
+    `/matches/demo/idols/performance?playerIds=${ARJUN},${MANOJ},${VIKRAM},${ROHAN}`,
+    me.token,
+  );
+  assert.equal(tooMany.status, 400);
+
+  // Without playerIds it uses the user's saved favourites only.
+  await request("PUT", "/matches/demo/idols", me.token, { playerIds: [ARJUN] });
+  const saved = await request("GET", "/matches/demo/idols/performance", me.token);
+  assert.equal(saved.status, 200);
+  assert.deepEqual((await saved.json()).players.map((p) => p.player.id), [ARJUN]);
 });

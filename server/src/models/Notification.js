@@ -6,6 +6,9 @@ const notificationSchema = new mongoose.Schema(
     userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     matchId: { type: String, ref: "Match", required: true, trim: true, minlength: 1, maxlength: 40 },
     playerId: { type: String, required: true, trim: true, minlength: 1, maxlength: 60 },
+    playerName: { type: String, trim: true, maxlength: 60, default: "" },
+    playerRole: { type: String, trim: true, maxlength: 20, default: "" },
+    playerTeam: { type: String, trim: true, maxlength: 40, default: "" },
     eventType: {
       type: String,
       enum: [
@@ -20,6 +23,7 @@ const notificationSchema = new mongoose.Schema(
       ],
       required: true,
     },
+    title: { type: String, trim: true, maxlength: 120, default: "" },
     seq: { type: Number, required: true, min: 1 },
     timestamp: { type: Date, required: true },
     message: { type: String, required: true, maxlength: 200 },

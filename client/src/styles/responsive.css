@@ -466,4 +466,35 @@
   .notification-toast__dot {
     animation: none !important;
   }
+
+  .idol-character,
+  .idol-character *,
+  .animated-notification *,
+  .idol-celebration__glow {
+    animation: none !important;
+  }
+
+  .celebration__character {
+    display: none !important;
+  }
+}
+
+/* Match Player Management and idol dashboard mobile refinements */
+@media (max-width: 640px) {
+  .admin-players__toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-players__search {
+    width: 100%;
+  }
+
+  .admin-player-form__actions {
+    width: 100%;
+  }
+
+  .idol-card__character-col {
+    align-items: flex-start;
+  }
 }

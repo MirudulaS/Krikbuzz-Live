@@ -376,6 +376,10 @@ describe("Celebration animations", () => {
     expect(fx).not.toBeNull();
     expect(fx.querySelector(".celebration__ring")).not.toBeNull();
     expect(fx.querySelector(".celebration__ring")).toHaveClass("celebration__ring");
+    const character = celebration.querySelector(".idol-character");
+    expect(character).not.toBeNull();
+    expect(character).toHaveAttribute("data-animation", eventType);
+    expect(character).toHaveAttribute("role", "img");
   });
 
   it("makes six stronger than four and century stronger than other events", async () => {

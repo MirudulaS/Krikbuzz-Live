@@ -6,11 +6,16 @@ function roleFor(index) {
   return index < 6 ? "Batter" : "Bowler";
 }
 
-function slug(name) {
+export function slugifyPlayerName(name) {
   return String(name)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+// A player can be chosen as an idol only while active and available in the XI.
+export function isPlayerAvailable(player) {
+  return Boolean(player) && player.active !== false && player.playingStatus !== "not_playing";
 }
 
 // A clearly identified demo roster. IDs are stable across restarts.
@@ -23,11 +28,13 @@ export function demoRoster(matchId = "demo") {
     squad.forEach((name, index) => {
       rows.push({
         matchId,
-        playerId: `${slug(name)}-t${teamIndex}`,
+        playerId: `${slugifyPlayerName(name)}-t${teamIndex}`,
         name,
         team,
         role: roleFor(index),
         playingStatus: "playing",
+        imageUrl: "",
+        active: true,
       });
     });
   }

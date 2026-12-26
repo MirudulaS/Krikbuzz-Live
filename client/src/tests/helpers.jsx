@@ -96,6 +96,13 @@ export function mockFetch(handler) {
     if (result === undefined || is404) {
       if (url.startsWith("/api/matches/") && url.endsWith("/players")) {
         result = { players: [] };
+      } else if (url.startsWith("/api/matches/") && url.includes("/idols/performance")) {
+        result = {
+          matchId: "demo",
+          players: [],
+          generatedAt: new Date().toISOString(),
+          lastSeq: 0,
+        };
       } else if (url.startsWith("/api/matches/") && url.endsWith("/idols")) {
         if (method === "GET") result = { playerIds: [], players: [] };
         else result = { playerIds: [], players: [] };

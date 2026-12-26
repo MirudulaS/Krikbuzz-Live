@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "../../auth/context/AuthContext.jsx";
 import { useNotificationPreferences } from "../state/notificationPreferencesStore.js";
 import { subscribeFavouriteNotifications } from "../state/notificationEvents.js";
+import IdolCelebration from "../../idols/components/IdolCelebration.jsx";
 
 export const CELEBRATION_EVENTS = {
   enters_batting: {
@@ -81,6 +82,9 @@ function makeCelebration(event) {
     eventType: event.eventType,
     label: style.label,
     message: event.message,
+    playerName: event.playerName || "",
+    playerRole: event.playerRole || "Batter",
+    playerTeam: event.playerTeam || "",
     duration: style.duration,
     priority: style.priority,
     particles: style.particles,
@@ -223,6 +227,16 @@ export default function CelebrationOverlay({ enabled }) {
             }}
           />
         ))}
+      </div>
+
+      <div className="celebration__character">
+        <IdolCelebration
+          eventType={current.eventType}
+          playerName={current.playerName || "Your idol"}
+          playerRole={current.playerRole}
+          playerTeam={current.playerTeam}
+          size="md"
+        />
       </div>
 
       <div className="celebration__content">

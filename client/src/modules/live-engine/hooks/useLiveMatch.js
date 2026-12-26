@@ -295,6 +295,15 @@ export function useLiveMatch(matchId) {
           break;
         }
 
+        case "roster_updated": {
+          // Admin roster changes refresh idol selection without a restart.
+          if (message.matchId === matchId) {
+            emitFeatureEvent(message);
+          }
+
+          break;
+        }
+
         default:
           // Other feature events are outside M1-M3.
           break;

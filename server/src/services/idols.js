@@ -3,6 +3,7 @@ import MatchPlayer from "../models/MatchPlayer.js";
 import Favourite from "../models/Favourite.js";
 import Notification from "../models/Notification.js";
 import { replay } from "./engine.js";
+import { isPlayerAvailable } from "./roster.js";
 import { publish } from "./hub.js";
 
 const MAX_FAVOURITES = 3;
@@ -10,7 +11,8 @@ const MAX_FAVOURITES = 3;
 function rosterMap(players) {
   const byName = new Map();
   for (const p of players) {
-    byName.set(p.name, p.playerId);
+    if (!isPlayerAvailable(p)) continue;
+    byName.set(p.name, p);
   }
   return { byName };
 }
@@ -38,9 +40,9 @@ export async function processBall(ball, match) {
   const matchId = ball.matchId;
   const oversPerInnings = match.oversPerInnings ?? 20;
 
-  const players = await MatchPlayer.find({ matchId }).lean();
+  const players = await MatchPlayer.find({ matchId, active: { $ne: false } }).lean();
   const { byName } = rosterMap(players);
-  if (players.length === 0) return;
+  if (byName.size === 0) return;
 
   const prevBalls = await loadCycleBalls(matchId, ball.cycle, ball.seq);
   const prevState = replay(prevBalls, oversPerInnings, ball.cycle);
@@ -52,21 +54,30 @@ export async function processBall(ball, match) {
   const prevInningsBalls = prevBalls.filter((b) => b.innings === ball.innings);
   const firstBallOfInnings = prevInningsBalls.length === 0;
 
-  const events = []; // { playerId, eventType, message }
-  const push = (playerId, eventType, message) => {
-    if (playerId) events.push({ playerId, eventType, message });
+  const events = []; // structured player events for this delivery
+  const push = (player, eventType, title, message) => {
+    if (!player) return;
+    events.push({
+      playerId: player.playerId,
+      playerName: player.name,
+      playerRole: player.role ?? "Batter",
+      playerTeam: player.team ?? "",
+      eventType,
+      title,
+      message,
+    });
   };
 
-  const batterId = byName.get(ball.batter);
-  const bowlerId = byName.get(ball.bowler);
+  const batter = byName.get(ball.batter);
+  const bowler = byName.get(ball.bowler);
 
   // Batting events. ball.runs is runs off the bat only (extras are separate),
   // so a wide, bye or leg bye can never create a boundary or milestone here.
-  if (batterId) {
+  if (batter) {
     if (ball.runs === 4) {
-      push(batterId, "four", "Your favourite player smashed a FOUR!");
+      push(batter, "four", "FOUR!", `${batter.name} hit a FOUR!`);
     } else if (ball.runs === 6) {
-      push(batterId, "six", "Your favourite player smashed a SIX!");
+      push(batter, "six", "SIX!", `${batter.name} hit a SIX!`);
     }
 
     const after = await batterRunsInInnings(
@@ -78,22 +89,22 @@ export async function processBall(ball, match) {
     );
     const before = after - (ball.runs ?? 0);
     if (before < 50 && after >= 50) {
-      push(batterId, "fifty", "Your idol just reached 50 runs!");
+      push(batter, "fifty", "HALF-CENTURY!", `${batter.name} scored a HALF-CENTURY!`);
     }
     if (before < 100 && after >= 100) {
-      push(batterId, "hundred", "Your idol just reached 100 runs!");
+      push(batter, "hundred", "CENTURY!", `${batter.name} scored a CENTURY!`);
     }
   }
 
   // Dismissal of the batter who is out (including run-outs).
   if (ball.wicket?.kind && ball.wicket.playerOut) {
-    const outId = byName.get(ball.wicket.playerOut);
-    push(outId, "dismissed", "Your favourite player has been dismissed.");
+    const out = byName.get(ball.wicket.playerOut);
+    push(out, "dismissed", "Dismissed", `${out?.name ?? ball.wicket.playerOut} has been dismissed.`);
   }
 
   // Bowler wicket: run-outs are not credited to the bowler.
-  if (ball.wicket?.kind && ball.wicket.kind !== "runout" && bowlerId) {
-    push(bowlerId, "bowler_wicket", "Your favourite bowler has taken a wicket!");
+  if (ball.wicket?.kind && ball.wicket.kind !== "runout" && bowler) {
+    push(bowler, "bowler_wicket", "WICKET!", `${bowler.name} took a WICKET!`);
   }
 
   // Enters batting lineup: openers on the first delivery of an innings.
@@ -107,7 +118,10 @@ export async function processBall(ball, match) {
     );
     openingPair = [openingState.striker, openingState.nonStriker];
     for (const name of openingPair) {
-      if (name) push(byName.get(name), "enters_batting", `${name} is coming in to bat!`);
+      const player = byName.get(name);
+      if (player) {
+        push(player, "enters_batting", "In to bat", `${name} is coming in to bat!`);
+      }
     }
   }
 
@@ -124,8 +138,9 @@ export async function processBall(ball, match) {
     const newcomer = [newState.striker, newState.nonStriker].find(
       (name) => name && !previousPair.includes(name)
     );
-    if (newcomer) {
-      push(byName.get(newcomer), "enters_batting", `${newcomer} is coming in to bat!`);
+    const player = byName.get(newcomer);
+    if (player) {
+      push(player, "enters_batting", "In to bat", `${newcomer} is coming in to bat!`);
     }
   }
 
@@ -133,8 +148,8 @@ export async function processBall(ball, match) {
   const prevBowler = prevInningsBalls.length
     ? prevInningsBalls[prevInningsBalls.length - 1].bowler
     : null;
-  if (bowlerId && prevBowler !== ball.bowler) {
-    push(bowlerId, "starts_bowling", "Your favourite player is entering the attack!");
+  if (bowler && prevBowler !== ball.bowler) {
+    push(bowler, "starts_bowling", "Into the attack", `${bowler.name} is coming on to bowl!`);
   }
 
   // De-duplicate identical events in this ball.
@@ -167,7 +182,11 @@ export async function processBall(ball, match) {
               userId: f.userId,
               matchId,
               playerId: e.playerId,
+              playerName: e.playerName,
+              playerRole: e.playerRole,
+              playerTeam: e.playerTeam,
               eventType: e.eventType,
+              title: e.title,
               seq: ball.seq,
               timestamp,
               message: e.message,
@@ -188,7 +207,11 @@ export async function processBall(ball, match) {
         type: "notification",
         matchId,
         playerId: e.playerId,
+        playerName: e.playerName,
+        playerRole: e.playerRole,
+        playerTeam: e.playerTeam,
         eventType: e.eventType,
+        title: e.title,
         seq: ball.seq,
         timestamp: timestamp.toISOString(),
         message: e.message,
